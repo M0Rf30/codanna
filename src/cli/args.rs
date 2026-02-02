@@ -3,8 +3,8 @@
 //! Contains the Cli struct, Commands enum, and all subcommand enums.
 
 use clap::{
-    Parser, Subcommand,
     builder::styling::{AnsiColor, Effects, Styles},
+    Parser, Subcommand,
 };
 use std::path::PathBuf;
 
@@ -69,6 +69,7 @@ fn create_custom_help() -> String {
     help.push_str("  parse         Output AST nodes in JSONL format\n");
     help.push_str("  plugin        Manage Claude Code plugins\n");
     help.push_str("  documents     Index and search document collections\n");
+    help.push_str("  generate-guidance  Generate AI agent guidance files\n");
     help.push_str("  help          Print this message or the help of the given subcommand(s)\n\n");
 
     help.push_str("See 'codanna help <command>' for more information on a specific command.\n\n");
@@ -369,6 +370,34 @@ pub enum Commands {
     Profile {
         #[command(subcommand)]
         action: crate::profiles::commands::ProfileAction,
+    },
+
+    /// Generate AI agent guidance files
+    #[command(
+        about = "Generate AI agent guidance files for this codebase",
+        long_about = "Generate CLAUDE.md and AGENTS.md files with codebase-specific guidance for AI assistants.\n\nAnalyzes your codebase structure, build commands, architecture, and creates customized guidance files that help AI agents work more effectively with your code.",
+        after_help = "Examples:\n  codanna generate-guidance\n  codanna generate-guidance --output ./docs\n  codanna generate-guidance --format claude\n  codanna generate-guidance --format agents\n  codanna generate-guidance --include-mcp-tools"
+    )]
+    GenerateGuidance {
+        /// Output directory for guidance files (defaults to project root)
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+
+        /// Format to generate (claude, agents, or all)
+        #[arg(long, default_value = "all")]
+        format: String,
+
+        /// Include detailed MCP tool usage examples
+        #[arg(long)]
+        include_mcp_tools: bool,
+
+        /// Include architecture diagrams (if available)
+        #[arg(long)]
+        include_diagrams: bool,
+
+        /// Force overwrite existing files
+        #[arg(short, long)]
+        force: bool,
     },
 }
 

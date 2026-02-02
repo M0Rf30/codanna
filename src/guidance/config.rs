@@ -1,7 +1,7 @@
 //! Configuration for the guidance system.
 
-use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 /// Configuration for AI guidance generation
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -213,8 +213,8 @@ impl ToolGuidance {
     pub fn get_template(&self, result_count: usize) -> Option<&str> {
         // Check custom ranges first
         for range in &self.ranges {
-            let in_range = result_count >= range.min &&
-                range.max.map_or(true, |max| result_count <= max);
+            let in_range =
+                result_count >= range.min && range.max.map_or(true, |max| result_count <= max);
             if in_range {
                 return Some(&range.template);
             }

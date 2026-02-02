@@ -264,6 +264,7 @@ async fn main() {
             | Commands::Plugin { .. }
             | Commands::Documents { .. }
             | Commands::Profile { .. }
+            | Commands::GenerateGuidance { .. }
             | Commands::IndexParallel { .. }
     );
 
@@ -744,6 +745,51 @@ async fn main() {
 
         Commands::Profile { action } => {
             codanna::cli::commands::profile::run(action);
+        }
+
+        Commands::GenerateGuidance {
+            output,
+            format,
+            include_mcp_tools,
+            include_diagrams,
+            force,
+        } => {
+            use codanna::guidance::{GuidanceFormat, GuidanceGenerator, GeneratorOptions};
+
+            // Parse format
+            let guidance_format = match GuidanceFormat::from_str(&format) {
+                Ok(fmt) => fmt,
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    std::process::exit(1);
+                }
+            };
+
+            // Prepare options
+            let options = GeneratorOptions {
+                output_dir: output.unwrap_or_else(|| std::env::current_dir().unwrap()),
+                format: guidance_format,
+                include_mcp_tools,
+                include_diagrams,
+                force,
+            };
+
+            // Create generator
+            let generator = GuidanceGenerator::new((*settings).clone(), options);
+
+            // Generate files
+            match generator.generate() {
+                Ok(files) => {
+                    println!("✓ Successfully generated guidance files:");
+                    for path in files.paths() {
+                        println!("  • {}", path.display());
+                    }
+                }
+                Err(e) => {
+                    eprintln!("Error generating guidance files: {e}");
+                    std::process::exit(1);
+                }
+            }
         }
 
         Commands::IndexParallel {
